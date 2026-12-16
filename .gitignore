@@ -1,0 +1,23 @@
+# Build output
+target/
+backend/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local secrets and environment files
+.env
+.env.*
+*.local.yml
+
+# Node (web/ and mobile/ later)
+node_modules/
+dist/

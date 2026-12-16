@@ -1,0 +1,5 @@
+# Keep shell scripts with Unix line endings so ./mvnw works in Docker/Linux CI
+# even when the repo is checked out on Windows.
+*.sh   text eol=lf
+mvnw   text eol=lf
+*.cmd  text eol=crlf

@@ -1,0 +1,31 @@
+# Local development services. Start them with:  docker compose up -d
+# Stop them with:  docker compose down      (add -v to also wipe the database)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hrms-postgres
+    environment:
+      POSTGRES_DB: hrms
+      POSTGRES_USER: postgres          # superuser: only used by the init script and by you in psql
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro   # creates hrms_owner and hrms_app
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hrms"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Not used by the code yet. It is here so the environment matches the spec
+  # (sessions, leave-balance cache, rate limiting, ShedLock) from Sprint 1 onwards.
+  redis:
+    image: redis:7-alpine
+    container_name: hrms-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

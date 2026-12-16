@@ -1,0 +1,26 @@
+# Builds the backend and runs every test (including the tenant-isolation tests) on each
+# push and pull request. GitHub's Ubuntu runners have Docker, so Testcontainers works there.
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "docker/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "docker/**", ".github/workflows/backend.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: ./mvnw -B verify

@@ -1,0 +1,20 @@
+# Local development defaults (used by `mvnw spring-boot:run`, see pom.xml).
+# They match docker-compose.yml and docker/postgres/init/01-roles.sql.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/hrms}
+    password: ${DB_APP_PASSWORD:hrms_app_dev}
+  flyway:
+    password: ${DB_OWNER_PASSWORD:hrms_owner_dev}
+    # Adds the demo companies Acme and Globex (db/demo/R__demo_tenants.sql).
+    locations: classpath:db/migration,classpath:db/demo
+
+hrms:
+  security:
+    jwt:
+      # DEV ONLY. Every real environment must set HRMS_JWT_SECRET to its own random value.
+      secret: ${HRMS_JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWNoYW5nZS1tZS1iZWZvcmUtZGVwbG95aW5nLWFueXdoZXJlIQ==}
+
+logging:
+  level:
+    com.corehr.hrms: DEBUG

@@ -1,0 +1,56 @@
+# Settings shared by every environment. Anything that differs per environment
+# (database, secrets) comes from environment variables. Local defaults live in
+# application-dev.yml.
+spring:
+  application:
+    name: hrms
+
+  datasource:
+    # The app connects as hrms_app: not the owner, not a superuser, no BYPASSRLS,
+    # so PostgreSQL row-level security really applies to it.
+    url: ${DB_URL}
+    username: ${DB_APP_USER:hrms_app}
+    password: ${DB_APP_PASSWORD}
+
+  flyway:
+    # Migrations run as hrms_owner, the role that owns the tables.
+    user: ${DB_OWNER_USER:hrms_owner}
+    password: ${DB_OWNER_PASSWORD}
+    locations: classpath:db/migration
+    placeholders:
+      appRole: ${DB_APP_USER:hrms_app}
+
+  jpa:
+    # Flyway owns the schema; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    # Off on purpose: we want a fresh Hibernate session per transaction, opened
+    # after the tenant is known, not one session spanning the whole request.
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  mvc:
+    # Errors as RFC 7807 problem+json, as the spec's API conventions require.
+    problemdetails:
+      enabled: true
+
+hrms:
+  security:
+    jwt:
+      issuer: hrms
+      # Base64 of at least 32 random bytes (HMAC-SHA256 key). Required; no default here.
+      secret: ${HRMS_JWT_SECRET}
+      access-token-ttl: 15m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
